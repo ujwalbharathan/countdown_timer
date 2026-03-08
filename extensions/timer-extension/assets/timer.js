@@ -19,6 +19,9 @@
   function renderTimer(timer, el) {
     el.style.backgroundColor = timer.config.backgroundColor;
     el.style.color = timer.config.textColor;
+    if (timer.config.size === 'small') el.classList.add('timer-size-small');
+    if (timer.config.size === 'large') el.classList.add('timer-size-large');
+
 
     let targetTime;
     if (timer.type === 'evergreen') {
@@ -29,21 +32,32 @@
         localStorage.setItem(storageKey, start);
       }
   
-      targetTime = parseInt(start) + (2 * 60 * 60 * 1000); 
+      const hoursMs = (timer.evergreenTime?.hours || 0) * 60 * 60 * 1000;
+      const minsMs = (timer.evergreenTime?.minutes || 0) * 60 * 1000;
+      const durationMs = (hoursMs + minsMs) > 0 ? (hoursMs + minsMs) : (2 * 60 * 60 * 1000); 
+
+      targetTime = parseInt(start) + durationMs; 
     } else {
       targetTime = new Date(timer.endDate).getTime();
     }
 
+    el.style.flexDirection = 'column';
+    el.style.gap = '10px';
+
     const titleEl = document.createElement('div');
     titleEl.innerText = timer.config.title;
-    titleEl.style.marginRight = '15px';
     titleEl.style.fontWeight = 'bold';
     
     const countdownEl = document.createElement('div');
     countdownEl.style.display = 'flex';
     
-    el.appendChild(titleEl);
-    el.appendChild(countdownEl);
+    if (timer.config.position === 'top') {
+      el.appendChild(countdownEl);
+      el.appendChild(titleEl);
+    } else {
+      el.appendChild(titleEl);
+      el.appendChild(countdownEl);
+    }
 
     function update() {
       const now = new Date().getTime();
@@ -51,9 +65,6 @@
 
       if (distance < 0) {
         countdownEl.innerHTML = "EXPIRED";
-        if (timer.type === 'evergreen') {
-           // Optionally, clear localStorage to restart next time, or keep expired.
-        }
         return;
       }
 
@@ -61,7 +72,7 @@
       const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
       const seconds = Math.floor((distance % (1000 * 60)) / 1000);
 
-      if (distance < 15 * 60 * 1000) {
+      if (distance < 15 * 60 * 1000 && timer.config.urgency === 'color_pulse') {
         el.classList.add('timer-urgent');
       }
 

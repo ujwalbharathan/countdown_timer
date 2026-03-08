@@ -112,10 +112,24 @@ app.post("/api/products", async (_req, res) => {
 });
 
 // Admin API
-app.get("/api/timers", async (_req, res) => {
+app.get("/api/timers", async (req, res) => {
   try {
     const session = res.locals.shopify.session;
-    const timers = await Timer.find({ shop: session.shop });
+    const { search, sort } = req.query;
+    
+    /** @type {any} */
+    let query = { shop: session.shop };
+    if (search) {
+      query.name = { $regex: search, $options: "i" };
+    }
+    
+    /** @type {any} */
+    let sortOptions = { _id: 1 };
+    if (sort === "newest") {
+      sortOptions = { _id: -1 };
+    }
+
+    const timers = await Timer.find(query).sort(sortOptions);
     res.status(200).send(timers);
   } catch (error) {
     res.status(500).send({ error: "Failed to fetch timers." });
@@ -133,6 +147,36 @@ app.post("/api/timers", async (req, res) => {
     res.status(201).send(savedTimer);
   } catch (error) {
     res.status(500).send({ error: "Failed to create timer." });
+  }
+});
+
+app.put("/api/timers/:id", async (req, res) => {
+  try {
+    const session = res.locals.shopify.session;
+    const updatedTimer = await Timer.findOneAndUpdate(
+      { _id: req.params.id, shop: session.shop },
+      { ...req.body },
+      { new: true }
+    );
+    if (!updatedTimer) {
+      return res.status(404).send({ error: "Timer not found" });
+    }
+    res.status(200).send(updatedTimer);
+  } catch (error) {
+    res.status(500).send({ error: "Failed to update timer." });
+  }
+});
+
+app.delete("/api/timers/:id", async (req, res) => {
+  try {
+    const session = res.locals.shopify.session;
+    const deletedTimer = await Timer.findOneAndDelete({ _id: req.params.id, shop: session.shop });
+    if (!deletedTimer) {
+      return res.status(404).send({ error: "Timer not found" });
+    }
+    res.status(200).send({ message: "Timer deleted" });
+  } catch (error) {
+    res.status(500).send({ error: "Failed to delete timer." });
   }
 });
 

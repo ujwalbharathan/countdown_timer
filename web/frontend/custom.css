@@ -1,0 +1,14 @@
+.Polaris-Button:not(.Polaris-Button--plain) {
+  background: black !important;
+  color: white !important;
+  border-color: black !important;
+}
+
+.Polaris-Button:not(.Polaris-Button--plain):hover {
+  background: #333 !important;
+  border-color: #333 !important;
+}
+
+.Polaris-Button:not(.Polaris-Button--plain) .Polaris-Button__Text {
+  color: white !important;
+}
