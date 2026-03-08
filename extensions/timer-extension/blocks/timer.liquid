@@ -1,0 +1,20 @@
+<div 
+  id="app-countdown-timer" 
+  data-shop="{{ shop.permanent_domain }}" 
+  data-product-id="{{ product.id }}"
+  class="timer-container"
+  style="min-height: 50px;"
+>
+  <!-- Content will be injected by Preact/Vanilla JS -->
+</div>
+
+{% schema %}
+{
+  "name": "Countdown Timer",
+  "target": "section",
+  "javascript": "timer.js",
+  "stylesheet": "timer.css",
+  "templates": ["product"],
+  "settings": []
+}
+{% endschema %}
